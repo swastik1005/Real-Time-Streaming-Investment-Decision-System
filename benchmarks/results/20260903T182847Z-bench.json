@@ -1,0 +1,104 @@
+{
+  "mode": "quick",
+  "repeats": 3,
+  "environment": {
+    "git_sha": "baf4d22",
+    "timestamp_utc": "2026-09-03T18:28:42.003796+00:00",
+    "platform": "Windows 11 (AMD64)",
+    "processor": "AMD64 Family 25 Model 80 Stepping 0, AuthenticAMD",
+    "python": "3.12.2",
+    "numpy": "2.5.2",
+    "scipy": "1.18.1",
+    "river": "0.26.1",
+    "cpu_count": 12
+  },
+  "dataset": {
+    "source": "data\\replay",
+    "provenance": "Yahoo Finance 5-minute OHLCV, committed to the repo",
+    "symbols": 60,
+    "total_bars": 22560,
+    "bars_per_symbol": 376,
+    "span_utc": "2026-08-24T13:30:00+00:00 .. 2026-08-28T18:45:00+00:00",
+    "split": "temporal (chronological), per symbol",
+    "train_frac": 0.7,
+    "train_bars": 15780,
+    "test_bars": 6780,
+    "rejected_rows": 0,
+    "warnings": []
+  },
+  "results": {
+    "indicators": {
+      "depths": [
+        1000,
+        10000,
+        50000
+      ],
+      "per_tick_us_by_depth": {
+        "1000": {
+          "n": 3,
+          "min": 15.316099976189433,
+          "median": 15.581899962853642,
+          "max": 15.897499979473649,
+          "p95": 15.865939977811648,
+          "p99": 15.891187979141248
+        },
+        "10000": {
+          "n": 3,
+          "min": 16.063950024545193,
+          "median": 16.460300015751272,
+          "max": 16.728299960959703,
+          "p95": 16.70149996643886,
+          "p99": 16.722939962055534
+        },
+        "50000": {
+          "n": 3,
+          "min": 15.960149990860373,
+          "median": 16.25449996208772,
+          "max": 16.631250036880374,
+          "p95": 16.59357502940111,
+          "p99": 16.62371503538452
+        }
+      },
+      "growth_factor_1k_to_max": 1.0431654676796487,
+      "is_constant_time": true,
+      "indicators_per_bundle": 5,
+      "bundle_throughput_ticks_per_s": 61521.42497969285,
+      "note": "growth_factor is median per-tick cost at the deepest history divided by that at 1k. Below 2.0 is treated as flat; a genuine O(n) implementation would grow ~50-100x across this range."
+    },
+    "model": {
+      "task": "next-bar direction (sign of 1-step-ahead log return)",
+      "model": "river HoeffdingAdaptiveTreeRegressor, one instance per symbol",
+      "features": "RSI, MACD, MACD histogram, Bollinger %B, Heikin-Ashi close, realised vol, ATR",
+      "discipline": "learn-after-predict; a label is only learned once its bar has passed",
+      "modes": {
+        "holdout": {
+          "symbols_scored": 12,
+          "predictions_scored": 1325,
+          "accuracy_pooled": 0.4928301886792453,
+          "accuracy_mean_per_symbol": 0.4927830427830428,
+          "accuracy_min": 0.4107142857142857,
+          "accuracy_max": 0.5545454545454546,
+          "majority_baseline": 0.5366037735849056,
+          "persistence_baseline": 0.4860519413845102,
+          "random_baseline": 0.5,
+          "lift_over_majority": -0.04377358490566036,
+          "lift_over_random": -0.0071698113207547265
+        },
+        "prequential": {
+          "symbols_scored": 12,
+          "predictions_scored": 3977,
+          "accuracy_pooled": 0.49358813175760624,
+          "accuracy_mean_per_symbol": 0.49366981013278194,
+          "accuracy_min": 0.4294294294294294,
+          "accuracy_max": 0.5377643504531722,
+          "majority_baseline": 0.5157153633392004,
+          "persistence_baseline": 0.49146457750622946,
+          "random_baseline": 0.5,
+          "lift_over_majority": -0.022127231581594187,
+          "lift_over_random": -0.006411868242393759
+        }
+      },
+      "note": "Directional accuracy on 5-minute equity returns is near-random in the literature. The baselines are the point of this suite: a number near 0.50 with no lift is the expected, honest result."
+    }
+  }
+}

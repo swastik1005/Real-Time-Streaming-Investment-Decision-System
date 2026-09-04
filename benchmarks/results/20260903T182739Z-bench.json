@@ -1,0 +1,37 @@
+{
+  "mode": "quick",
+  "repeats": 3,
+  "environment": {
+    "git_sha": "baf4d22",
+    "timestamp_utc": "2026-09-03T18:27:35.170608+00:00",
+    "platform": "Windows 11 (AMD64)",
+    "processor": "AMD64 Family 25 Model 80 Stepping 0, AuthenticAMD",
+    "python": "3.12.2",
+    "numpy": "2.5.2",
+    "scipy": "1.18.1",
+    "river": "0.26.1",
+    "cpu_count": 12
+  },
+  "dataset": {
+    "source": "data\\replay",
+    "provenance": "Yahoo Finance 5-minute OHLCV, committed to the repo",
+    "symbols": 60,
+    "total_bars": 22560,
+    "bars_per_symbol": 376,
+    "span_utc": "2026-08-24T13:30:00+00:00 .. 2026-08-28T18:45:00+00:00",
+    "split": "temporal (chronological), per symbol",
+    "train_frac": 0.7,
+    "train_bars": 15780,
+    "test_bars": 6780,
+    "rejected_rows": 0,
+    "warnings": []
+  },
+  "results": {
+    "indicators": {
+      "error": "IndexError: index 50000 is out of bounds for axis 0 with size 50000"
+    },
+    "model": {
+      "error": "AttributeError: 'Prediction' object has no attribute 'value'"
+    }
+  }
+}

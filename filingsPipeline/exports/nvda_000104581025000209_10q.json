@@ -1,0 +1,26 @@
+{
+  "filingId": "69123fe24fb719503a1f97a5",
+  "metadata": {
+    "cik": "0001045810",
+    "ticker": "NVDA",
+    "accessionNumber": "0001045810-25-000209",
+    "formType": "10-Q",
+    "filingDate": "2025-08-27",
+    "primaryDocument": "nvda-20250727.htm",
+    "documentUrl": "https://www.sec.gov/Archives/edgar/data/0001045810/000104581025000209/nvda-20250727.htm",
+    "baseUrl": "https://www.sec.gov/Archives/edgar/data/0001045810/000104581025000209"
+  },
+  "facts": [
+    {
+      "concept": {
+        "name": "dei:EntityCentralIndexKey",
+        "label": "Entity Central Index Key",
+        "namespace": "http://xbrl.sec.gov/dei/2023"
+      },
+      "value": 1045810.0,
+      "unitRef": null,
+      "decimals": null,
+      "contextRef": "c-1",
+      "isNil": false,
+      "footnotes": [],
+      "filingId": 

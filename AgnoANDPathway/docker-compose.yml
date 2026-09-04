@@ -1,0 +1,66 @@
+services:
+  # Pathway MCP Server - Document Store
+  mcp-server:
+    build:
+      context: .
+      dockerfile: Dockerfile
+    container_name: agno-pathway-mcp-server
+    restart: unless-stopped
+    ports:
+      - "8123:8123"  # MCP Server port
+    environment:
+      - GEMINI_API_KEY=${GEMINI_API_KEY}
+      - PATHWAY_LICENSE_KEY=${PATHWAY_LICENSE_KEY:-demo-license-key-with-telemetry}
+      - FINANCIAL_DATA_DIR=/app/financial_documents
+      - MCP_HOST=0.0.0.0
+      - MCP_PORT=8123
+      - PYTHONUNBUFFERED=1
+    volumes:
+      - ./financial_documents:/app/financial_documents:ro
+      - ./output:/app/output
+      - ./logs:/app/logs
+    networks:
+      - agno-network
+    healthcheck:
+      test: ["CMD", "python", "-c", "import socket; socket.create_connection(('localhost', 8123), timeout=5)"]
+      interval: 30s
+      timeout: 10s
+      retries: 3
+      start_period: 40s
+    command: ["python", "main.py"]
+
+  # Multi-Agent Orchestrator - Investment Research System
+  agno-orchestrator:
+    build:
+      context: .
+      dockerfile: Dockerfile
+    container_name: agno-multi-agent-orchestrator
+    restart: unless-stopped
+    environment:
+      - GEMINI_API_KEY=${GEMINI_API_KEY}
+      - PATHWAY_MCP_URL=http://mcp-server:8123/mcp/
+      - PYTHONUNBUFFERED=1
+    volumes:
+      - ./output:/app/output
+      - ./logs:/app/logs
+    depends_on:
+      mcp-server:
+        condition: service_healthy
+    networks:
+      - agno-network
+    command: ["python", "multi_agent_orchestrator.py"]
+    profiles:
+      - orchestrator  # Only start when explicitly requested
+
+networks:
+  agno-network:
+    driver: bridge
+    name: agno-investment-network
+
+volumes:
+  financial_documents:
+    driver: local
+  output:
+    driver: local
+  logs:
+    driver: local

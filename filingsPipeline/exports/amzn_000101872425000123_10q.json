@@ -1,0 +1,26 @@
+{
+  "filingId": "69123fe14fb719503a1f91dd",
+  "metadata": {
+    "cik": "0001018724",
+    "ticker": "AMZN",
+    "accessionNumber": "0001018724-25-000123",
+    "formType": "10-Q",
+    "filingDate": "2025-10-31",
+    "primaryDocument": "amzn-20250930.htm",
+    "documentUrl": "https://www.sec.gov/Archives/edgar/data/0001018724/000101872425000123/amzn-20250930.htm",
+    "baseUrl": "https://www.sec.gov/Archives/edgar/data/0001018724/000101872425000123"
+  },
+  "facts": [
+    {
+      "concept": {
+        "name": "dei:AmendmentFlag",
+        "label": "Amendment Flag",
+        "namespace": "http://xbrl.sec.gov/dei/2023"
+      },
+      "value": "false",
+      "unitRef": null,
+      "decimals": null,
+      "contextRef": "c-1",
+      "isNil": false,
+      "footnotes": [],
+      "filingId": 

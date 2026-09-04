@@ -1,0 +1,26 @@
+{
+  "filingId": "69123fe14fb719503a1f896f",
+  "metadata": {
+    "cik": "0001652044",
+    "ticker": "GOOGL",
+    "accessionNumber": "0001652044-25-000091",
+    "formType": "10-Q",
+    "filingDate": "2025-10-30",
+    "primaryDocument": "goog-20250930.htm",
+    "documentUrl": "https://www.sec.gov/Archives/edgar/data/0001652044/000165204425000091/goog-20250930.htm",
+    "baseUrl": "https://www.sec.gov/Archives/edgar/data/0001652044/000165204425000091"
+  },
+  "facts": [
+    {
+      "concept": {
+        "name": "dei:AmendmentFlag",
+        "label": "Amendment Flag",
+        "namespace": "http://xbrl.sec.gov/dei/2023"
+      },
+      "value": "FALSE",
+      "unitRef": null,
+      "decimals": null,
+      "contextRef": "c-1",
+      "isNil": false,
+      "footnotes": [],
+      "filingId": 

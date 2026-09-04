@@ -1,0 +1,96 @@
+{
+  "timestamp": "2026-08-28T17:21:57.538332+00:00",
+  "git_sha": "0abfaee-dirty",
+  "platform": "Windows 11 (AMD64)",
+  "python_version": "3.12.2",
+  "window_size": 150,
+  "kl_bins": 30,
+  "kl_threshold": 0.33058589648599207,
+  "kl_false_positive_rate_target": 0.01,
+  "ks_alpha": 0.0001,
+  "ks_min_effect_size": 0.15,
+  "cooldown_ticks": 300,
+  "detection_horizon": 400,
+  "trials_per_arm": 30,
+  "false_positive_rate": 0.1,
+  "false_positive_trials": 30,
+  "arms": [
+    {
+      "shift_kind": "mean",
+      "magnitude": 0.25,
+      "trials": 30,
+      "detected": 3,
+      "sensitivity": 0.1,
+      "mean_delay_ticks": 88.0,
+      "median_delay_ticks": 111,
+      "p90_delay_ticks": 119.0,
+      "early_alerts": 0
+    },
+    {
+      "shift_kind": "mean",
+      "magnitude": 0.5,
+      "trials": 30,
+      "detected": 20,
+      "sensitivity": 0.6666666666666666,
+      "mean_delay_ticks": 113.95,
+      "median_delay_ticks": 122.0,
+      "p90_delay_ticks": 148.60000000000002,
+      "early_alerts": 0
+    },
+    {
+      "shift_kind": "mean",
+      "magnitude": 1.0,
+      "trials": 30,
+      "detected": 30,
+      "sensitivity": 1.0,
+      "mean_delay_ticks": 75.8,
+      "median_delay_ticks": 75.0,
+      "p90_delay_ticks": 94.60000000000001,
+      "early_alerts": 0
+    },
+    {
+      "shift_kind": "mean",
+      "magnitude": 2.0,
+      "trials": 30,
+      "detected": 30,
+      "sensitivity": 1.0,
+      "mean_delay_ticks": 41.13333333333333,
+      "median_delay_ticks": 43.5,
+      "p90_delay_ticks": 55.2,
+      "early_alerts": 0
+    },
+    {
+      "shift_kind": "variance",
+      "magnitude": 1.5,
+      "trials": 30,
+      "detected": 7,
+      "sensitivity": 0.23333333333333334,
+      "mean_delay_ticks": 156.28571428571428,
+      "median_delay_ticks": 166,
+      "p90_delay_ticks": 212.00000000000003,
+      "early_alerts": 0
+    },
+    {
+      "shift_kind": "variance",
+      "magnitude": 2.0,
+      "trials": 30,
+      "detected": 29,
+      "sensitivity": 0.9666666666666667,
+      "mean_delay_ticks": 104.65517241379311,
+      "median_delay_ticks": 108,
+      "p90_delay_ticks": 132.6,
+      "early_alerts": 0
+    },
+    {
+      "shift_kind": "variance",
+      "magnitude": 3.0,
+      "trials": 30,
+      "detected": 30,
+      "sensitivity": 1.0,
+      "mean_delay_ticks": 76.4,
+      "median_delay_ticks": 79.0,
+      "p90_delay_ticks": 91.1,
+      "early_alerts": 0
+    }
+  ]
+}

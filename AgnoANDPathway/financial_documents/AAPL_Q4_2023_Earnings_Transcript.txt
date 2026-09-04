@@ -1,0 +1,204 @@
+Apple Inc. Q4 2023 Earnings Call Transcript
+Date: November 2, 2023
+
+CORPORATE PARTICIPANTS:
+- Tim Cook, Chief Executive Officer
+- Luca Maestri, Chief Financial Officer
+- Suhasini Chandramouli, Director of Investor Relations
+
+CONFERENCE CALL PARTICIPANTS:
+- Samik Chatterjee, JPMorgan
+- Wamsi Mohan, Bank of America
+- Krish Sankar, Cowen
+
+================================================================================
+
+PRESENTATION
+
+Operator: Good day and welcome to the Apple Inc. Fourth Quarter Fiscal Year 2023 Earnings Conference Call. Today's call is being recorded.
+
+At this time, I'd like to turn the call over to Suhasini Chandramouli, Director of Investor Relations. Please go ahead.
+
+Suhasini Chandramouli: Thank you. Good afternoon and thank you for joining us. Speaking today is Apple's CEO, Tim Cook, and CFO, Luca Maestri.
+
+This call is being webcast and a replay will be available for two weeks on Apple's Investor Relations website. Today's call will include forward-looking statements which involve risks and uncertainties. Actual results may differ materially from our expectations.
+
+Before I turn the call over to Tim, I'd like to note that we posted supplemental material on our investor relations website.
+
+With that, I'll turn the call over to Tim.
+
+Tim Cook: Thank you, Suhasini, and good afternoon, everyone. I'm pleased to report a September quarter revenue record of $89.5 billion, up 1% from a year ago.
+
+BUSINESS HIGHLIGHTS:
+
+iPhone Performance:
+We achieved an all-time revenue record for iPhone, driven by the strength of our iPhone 15 lineup. The iPhone 15 and 15 Plus introduce a new design with a durable color-infused glass and aluminum design. The iPhone 15 Pro and Pro Max feature our most advanced technology ever with the A17 Pro chip built on 3-nanometer technology.
+
+Customer response to iPhone 15 has been extremely positive, with particular enthusiasm for the Pro models. We're seeing strong demand across all geographic segments, with notable strength in India and emerging markets.
+
+Services Revenue:
+Our Services business set an all-time revenue record of $22.3 billion, up 16% year-over-year. This growth was broad-based across both developed and emerging markets.
+
+We now have over 1 billion paid subscriptions across our platform, nearly double what we had just three years ago. This milestone reflects the strength of our ecosystem and the value customers find in our services.
+
+Key services showing strong growth:
+- App Store: Continued robust performance with developer ecosystem thriving
+- Apple Music: Subscriber growth accelerating
+- iCloud: Strong adoption of higher storage tiers
+- Apple TV+: Award-winning content driving engagement
+- Apple Fitness+: Expanding internationally
+
+Mac Performance:
+Mac revenue was $7.6 billion, down 34% year-over-year, as expected due to a difficult comparison to last year when we launched M2-powered MacBook Air and MacBook Pro. However, we continue to see strong customer satisfaction and switcher rates remain elevated.
+
+iPad Performance:
+iPad revenue of $6.4 billion was down 10% year-over-year. We're excited about the future with our current iPad lineup, which includes the powerful M2 iPad Pro and the all-new iPad Air.
+
+Wearables and Accessories:
+Revenue of $9.3 billion reflects the early success of Apple Watch Series 9 and Apple Watch Ultra 2, both featuring our new S9 chip with enhanced health and fitness capabilities.
+
+GEOGRAPHIC PERFORMANCE:
+
+Americas: Revenue of $40.1 billion, up 2%
+Europe: Revenue of $22.5 billion, down 1%
+Greater China: Revenue of $15.1 billion, down 2%
+Japan: Revenue of $5.5 billion, up 8%
+Rest of Asia Pacific: Revenue of $6.3 billion, up 11%
+
+We're particularly pleased with the performance in India, where we set an all-time revenue record. We continue to invest in this important market with expanded retail presence and local manufacturing.
+
+ENVIRONMENTAL INITIATIVES:
+
+I'm proud to announce that Apple Watch is now carbon neutral when paired with our latest Sport Loop bands. This is the first step in our journey to make all Apple products carbon neutral by 2030.
+
+We've eliminated leather from our product lineup and introduced FineWoven, a new durable microtwill textile made from 68% post-consumer recycled content. Our commitment to the environment guides every decision we make.
+
+INNOVATION AND FUTURE OUTLOOK:
+
+Looking ahead, we're excited about our product pipeline and the opportunities ahead:
+
+1. Apple Vision Pro: We're on track to launch Apple Vision Pro early next year in the U.S. The response from developers has been incredible with already thousands of apps in development.
+
+2. AI and Machine Learning: We continue to invest heavily in AI and machine learning across all our products. Features like Personal Voice, Live Speech, and Point and Speak showcase how we're making technology more accessible and personal.
+
+3. Chip Development: Our in-house silicon development continues to be a key differentiator. The A17 Pro and M3 chips represent significant leaps in performance and efficiency.
+
+4. Services Expansion: We see tremendous opportunity to grow our services business, particularly in emerging markets where smartphone penetration is still growing.
+
+CLOSING REMARKS:
+
+We're pleased with our performance in challenging macro conditions. Our focus on innovation, customer experience, and long-term value creation positions us well for the future.
+
+Our installed base has reached a new all-time high across all products and geographic segments, which speaks to the loyalty and satisfaction of our customers. This growing installed base creates a strong foundation for our Services growth.
+
+We remain committed to returning capital to shareholders. During the quarter, we returned nearly $25 billion to shareholders through dividends and share repurchases.
+
+With that, I'll turn it over to Luca for more details on our financial results.
+
+Luca Maestri: Thank you, Tim. Revenue for the September quarter was $89.5 billion, up 1% year-over-year despite foreign exchange headwinds of approximately 2 percentage points.
+
+FINANCIAL DETAILS:
+
+Gross Margin: 45.2%, up 130 basis points year-over-year
+- Products margin: 36.5%
+- Services margin: 70.8%
+
+Operating Expenses: $14.3 billion, up 6% year-over-year, driven by investments in R&D
+
+Operating Income: $26.0 billion with operating margin of 29.1%
+
+Net Income: $23.0 billion, or $1.46 per diluted share, up 11% year-over-year
+
+Cash Flow: Operating cash flow of $26.2 billion
+- Capital expenditures: $2.9 billion
+- Free cash flow: $23.3 billion
+
+Balance Sheet Strength:
+- Cash and marketable securities: $162.1 billion
+- Total debt: $109.3 billion
+- Net cash position: $52.8 billion
+
+OUTLOOK FOR Q1 FY2024 (December Quarter):
+
+We expect:
+- Total revenue to grow low-single digits year-over-year
+- Services revenue to continue growing double digits
+- Gross margin between 45.5% and 46.5%
+- Operating expenses between $14.4 billion and $14.6 billion
+- Tax rate of approximately 16.5%
+
+MANAGEMENT COMMENTARY AND GUIDANCE HIGHLIGHTS:
+
+Tim Cook: "We're incredibly optimistic about our future. The combination of our powerful installed base, leading innovation, and expanding services creates multiple avenues for growth. While we face near-term macro uncertainties, our long-term fundamentals have never been stronger."
+
+Regarding China: "We remain very bullish on China long-term. We're seeing strong performance from our retail stores and continued growth in our developer community. The fundamentals of the Chinese market remain strong."
+
+On AI Investment: "We're investing significantly in AI and machine learning. You'll see the benefits of these investments in products rolling out next year. We take a different approach than others - we focus on integrating AI in ways that enhance the user experience while maintaining privacy."
+
+Services Growth: "Services has become a crucial part of our business model. With over 1 billion paid subscriptions, we have significant opportunity to increase penetration, especially in emerging markets where we're still in early stages."
+
+Vision Pro: "Vision Pro represents the future of spatial computing. The developer response has exceeded our expectations. This is a long-term platform investment, and we're taking our time to get it right."
+
+================================================================================
+
+Q&A SESSION
+
+Samik Chatterjee (JPMorgan): Can you provide more color on the iPhone 15 demand trends and what you're seeing in terms of the mix between regular and Pro models?
+
+Tim Cook: The demand for iPhone 15 has been very strong. We're seeing particular strength in the Pro models, which is consistent with what we've seen in previous cycles. The new titanium design and A17 Pro chip are resonating well with customers. In terms of geographic mix, we're particularly pleased with performance in India and several emerging markets.
+
+Wamsi Mohan (Bank of America): Services growth remains strong. Can you talk about the drivers and sustainability of this growth?
+
+Luca Maestri: Services growth is broad-based across both developed and emerging markets. Key drivers include:
+1. Growing installed base providing expansion opportunity
+2. Increasing engagement across the ecosystem
+3. New services like Apple Vision Pro app store
+4. Expanding geographically, particularly in markets where we're underpenetrated
+
+The 70.8% margin demonstrates the quality of our services business. We expect continued double-digit growth.
+
+Krish Sankar (Cowen): Can you discuss your capital allocation priorities going forward?
+
+Luca Maestri: Our capital allocation philosophy remains unchanged:
+1. Invest in the business for long-term growth (R&D, retail, infrastructure)
+2. Return excess capital to shareholders through dividends and buybacks
+3. Maintain financial flexibility
+
+We returned $25 billion to shareholders this quarter and remain committed to reaching net cash neutral over time.
+
+================================================================================
+
+ANALYST TAKEAWAYS:
+
+Positive Signals:
+- iPhone 15 demand strong, particularly Pro models
+- Services hitting new records with clear growth path
+- Gross margin expansion demonstrates pricing power
+- Emerging markets showing strong momentum
+- Vision Pro launch on track for early 2024
+- Share buyback program aggressive
+
+Concerns to Monitor:
+- Mac and iPad showing year-over-year declines
+- China revenue declining, though management remains optimistic
+- Foreign exchange headwinds persist
+- December quarter guidance implies modest growth
+
+Key Metrics:
+- Total Revenue: $89.5B (+1% YoY)
+- EPS: $1.46 (+11% YoY)
+- Services Revenue: $22.3B (+16% YoY)
+- Gross Margin: 45.2% (+130 bps YoY)
+- Operating Cash Flow: $26.2B
+- Paid Subscriptions: >1 billion
+- Installed Base: All-time high
+
+Management Tone: Confident and optimistic despite macro headwinds. Emphasis on long-term growth drivers including installed base expansion, services penetration, and upcoming product launches like Vision Pro.
+
+================================================================================
+
+CONCLUSION:
+
+Apple delivered solid Q4 results with iPhone and Services strength offsetting weakness in Mac and iPad. The company's focus on premium products, expanding services, and environmental sustainability positions it well for long-term growth. Key catalysts include Vision Pro launch, continued services expansion, and emerging market penetration.
+
+Management's confidence in the business model, combined with strong cash generation and shareholder returns, supports a positive investment thesis despite near-term headwinds.

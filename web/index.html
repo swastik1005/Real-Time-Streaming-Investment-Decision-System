@@ -1,0 +1,663 @@
+<!doctype html>
+<html lang="en" data-theme="dark">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Team-18 · Live Board</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Chivo:wght@400;600;700&family=IBM+Plex+Mono:wght@400;500;600&family=Source+Serif+4:opsz,wght@8..60,400;8..60,600&display=swap" rel="stylesheet">
+<style>
+:root{
+  --ground:#0F1A1D; --surface:#16262B; --surface-2:#1D3138; --rule:#294249;
+  --ink:#DEE9E6; --ink-muted:#7C9498; --signal:#5BC8C0; --warn:#E8A33D;
+  --critical:#E2603F; --positive:#86C79A; --stale:#4A5F63;
+  --mono:"IBM Plex Mono",ui-monospace,Menlo,monospace;
+  --ui:"Chivo",system-ui,-apple-system,sans-serif;
+  --serif:"Source Serif 4",Georgia,serif;
+}
+*{box-sizing:border-box}
+html,body{margin:0;padding:0}
+body{background:var(--ground);color:var(--ink);font-family:var(--ui);font-size:14px;
+  -webkit-font-smoothing:antialiased;overflow-x:hidden}
+.num{font-family:var(--mono);font-variant-numeric:tabular-nums}
+.eyebrow{font-size:11px;letter-spacing:.08em;text-transform:uppercase;color:var(--ink-muted);font-weight:600}
+
+/* ---------- status bar ---------- */
+#statusbar{position:sticky;top:0;z-index:40;display:flex;align-items:center;gap:14px;
+  flex-wrap:wrap;padding:10px 16px;background:var(--surface);border-bottom:1px solid var(--rule)}
+#brand{font-weight:700;letter-spacing:.04em;display:flex;align-items:center;gap:8px;white-space:nowrap}
+#livedot{width:8px;height:8px;border-radius:50%;background:var(--signal)}
+#livedot.down{background:var(--critical)}
+#livedot.stale{background:var(--warn)}
+.pill{display:flex;align-items:baseline;gap:6px;padding:4px 10px;border:1px solid var(--rule);
+  border-radius:999px;background:var(--ground);cursor:pointer;white-space:nowrap}
+.pill:hover{border-color:var(--signal)}
+.pill .k{font-size:10px;letter-spacing:.06em;text-transform:uppercase;color:var(--ink-muted)}
+.pill .v{font-family:var(--mono);font-variant-numeric:tabular-nums;font-size:12.5px;font-weight:500}
+.pill.warn{border-color:var(--warn)} .pill.warn .v{color:var(--warn)}
+.pill.crit{border-color:var(--critical)} .pill.crit .v{color:var(--critical)}
+
+#banner{display:none;padding:8px 16px;background:rgba(232,163,61,.12);
+  border-bottom:1px solid var(--warn);color:var(--warn);font-size:12.5px}
+#banner.show{display:block}
+
+/* ---------- residual ribbon ---------- */
+#ribbonwrap{position:relative;height:64px;background:var(--surface);border-bottom:1px solid var(--rule)}
+#ribbon{display:block;width:100%;height:64px}
+#ribbonlabel{position:absolute;left:12px;top:8px;pointer-events:none}
+#ribbonstat{position:absolute;right:12px;top:8px;pointer-events:none;text-align:right}
+
+/* ---------- layout ---------- */
+#shell{display:flex;min-height:calc(100vh - 64px - 45px)}
+#rail{width:52px;flex:0 0 52px;background:var(--surface);border-right:1px solid var(--rule);
+  display:flex;flex-direction:column;align-items:center;padding-top:10px;gap:4px}
+.navbtn{width:38px;height:38px;border:1px solid transparent;border-radius:8px;background:none;
+  color:var(--ink-muted);font-size:16px;cursor:pointer;display:grid;place-items:center}
+.navbtn:hover{background:var(--surface-2);color:var(--ink)}
+.navbtn.active{background:var(--surface-2);color:var(--signal);border-color:var(--rule)}
+.navbtn:focus-visible{outline:2px solid var(--signal);outline-offset:2px}
+#main{flex:1;min-width:0;padding:18px 20px 40px}
+.view{display:none} .view.active{display:block}
+h1.viewtitle{font-size:17px;font-weight:600;margin:0 0 2px}
+p.viewsub{margin:0 0 16px;color:var(--ink-muted);font-size:12.5px}
+
+/* ---------- table ---------- */
+.tablewrap{overflow-x:auto;border:1px solid var(--rule);border-radius:10px;background:var(--surface)}
+table{border-collapse:collapse;width:100%;min-width:980px}
+th{position:sticky;top:0;background:var(--surface-2);text-align:right;padding:9px 10px;
+  font-size:10px;letter-spacing:.06em;text-transform:uppercase;color:var(--ink-muted);
+  font-weight:600;border-bottom:1px solid var(--rule);white-space:nowrap;cursor:pointer;user-select:none}
+th:first-child,td:first-child{text-align:left}
+th:hover{color:var(--ink)}
+td{padding:8px 10px;text-align:right;border-bottom:1px solid rgba(41,66,73,.5);
+  font-family:var(--mono);font-variant-numeric:tabular-nums;font-size:12.5px;white-space:nowrap}
+tr{border-left:2px solid transparent}
+tr.alert{border-left-color:var(--critical);background:rgba(226,96,63,.06)}
+tr:hover{background:var(--surface-2);cursor:pointer}
+td.sym{font-family:var(--ui);font-weight:600;letter-spacing:.02em}
+td.flash{animation:flash .45s ease-out}
+@keyframes flash{from{background:rgba(91,200,192,.28)}to{background:transparent}}
+.up{color:var(--positive)} .down{color:var(--critical)} .dim{color:var(--ink-muted)}
+.badge{display:inline-block;padding:1px 7px;border-radius:4px;font-size:10.5px;
+  font-family:var(--ui);letter-spacing:.04em;text-transform:uppercase;font-weight:600}
+.badge.clear{background:rgba(124,148,152,.18);color:var(--ink-muted)}
+.badge.watch{background:rgba(232,163,61,.18);color:var(--warn)}
+.badge.alert{background:rgba(226,96,63,.2);color:var(--critical)}
+.badge.low{background:rgba(124,148,152,.2);color:var(--ink-muted)}
+.badge.elevated{background:rgba(232,163,61,.2);color:var(--warn)}
+.badge.critical{background:rgba(226,96,63,.22);color:var(--critical)}
+.badge.explained{background:rgba(134,199,154,.18);color:var(--positive)}
+.badge.unexplained{background:rgba(226,96,63,.2);color:var(--critical)}
+.badge.pending{background:rgba(124,148,152,.18);color:var(--ink-muted)}
+
+/* ---------- cards / empty ---------- */
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(300px,1fr));gap:12px}
+.card{border:1px solid var(--rule);border-radius:10px;background:var(--surface);padding:14px}
+.card h3{margin:0 0 6px;font-size:13px;font-weight:600}
+.card .meta{font-size:11px;color:var(--ink-muted);font-family:var(--mono)}
+.kv{display:flex;justify-content:space-between;gap:10px;padding:3px 0;font-size:12px}
+.kv .k{color:var(--ink-muted)} .kv .v{font-family:var(--mono);font-variant-numeric:tabular-nums}
+.empty{border:1px dashed var(--rule);border-radius:10px;padding:26px;text-align:center;
+  color:var(--ink-muted);font-size:13px;line-height:1.65}
+.empty strong{color:var(--ink);font-weight:600}
+.serif{font-family:var(--serif);font-size:14.5px;line-height:1.65}
+button.act{font-family:var(--ui);font-size:12px;font-weight:600;padding:7px 14px;border-radius:7px;
+  border:1px solid var(--rule);background:var(--surface-2);color:var(--ink);cursor:pointer}
+button.act:hover{border-color:var(--signal);color:var(--signal)}
+button.act:disabled{opacity:.5;cursor:not-allowed}
+button.act:focus-visible{outline:2px solid var(--signal);outline-offset:2px}
+.spinner{display:inline-block;width:11px;height:11px;border:2px solid var(--rule);
+  border-top-color:var(--signal);border-radius:50%;animation:spin .7s linear infinite;vertical-align:-1px}
+@keyframes spin{to{transform:rotate(360deg)}}
+code{font-family:var(--mono);font-size:11.5px;background:var(--ground);padding:1px 5px;
+  border-radius:4px;border:1px solid var(--rule)}
+.srcchip{display:inline-block;font-family:var(--mono);font-size:10.5px;padding:2px 7px;
+  border:1px solid var(--rule);border-radius:5px;margin:2px 4px 2px 0;color:var(--signal)}
+.stale{color:var(--stale)!important}
+@media (max-width:768px){
+  #main{padding:14px 12px 30px}
+  .grid{grid-template-columns:1fr}
+}
+@media (prefers-reduced-motion:reduce){
+  td.flash{animation:none}
+  .spinner{animation:none}
+}
+</style>
+</head>
+<body>
+
+<div id="statusbar">
+  <div id="brand"><span id="livedot"></span>TEAM-18 <span class="dim" style="font-weight:400">▸</span> <span id="mode">CONNECTING</span></div>
+  <div id="pills" style="display:flex;gap:8px;flex-wrap:wrap"></div>
+</div>
+<div id="banner"></div>
+
+<div id="ribbonwrap">
+  <canvas id="ribbon"></canvas>
+  <div id="ribbonlabel" class="eyebrow">Residual stream</div>
+  <div id="ribbonstat" class="eyebrow"><span id="ribboncount">—</span></div>
+</div>
+
+<div id="shell">
+  <nav id="rail" aria-label="Views">
+    <button class="navbtn active" data-view="board" title="Live Board" aria-label="Live Board">▤</button>
+    <button class="navbtn" data-view="detail" title="Instrument" aria-label="Instrument detail">◈</button>
+    <button class="navbtn" data-view="alerts" title="Alerts" aria-label="Alerts">⚠</button>
+    <button class="navbtn" data-view="model" title="Model health" aria-label="Model health">⌁</button>
+    <button class="navbtn" data-view="agents" title="Analysis" aria-label="Analysis">◇</button>
+    <button class="navbtn" data-view="system" title="System" aria-label="System">⚙</button>
+  </nav>
+
+  <div id="main">
+    <section class="view active" id="view-board">
+      <h1 class="viewtitle">Live Board</h1>
+      <p class="viewsub">
+        Universe membership is fixed by the pre-market selector. This control
+        changes only the <em>ranking</em> within it —
+        <button class="act" id="basis-trend" style="padding:3px 10px">long-term trend</button>
+        <button class="act" id="basis-short" style="padding:3px 10px">short-term signal</button>
+      </p>
+      <div id="board"></div>
+    </section>
+
+    <section class="view" id="view-detail">
+      <h1 class="viewtitle">Instrument detail — <span id="detailsym">select a row</span></h1>
+      <p class="viewsub">Price, indicators and residuals on one time axis.</p>
+      <div id="detail"></div>
+    </section>
+
+    <section class="view" id="view-alerts">
+      <h1 class="viewtitle">Drift alerts</h1>
+      <p class="viewsub">Reverse-chronological. Each card carries the evidence that produced it.</p>
+      <div id="alerts"></div>
+    </section>
+
+    <section class="view" id="view-model">
+      <h1 class="viewtitle">Model health</h1>
+      <p class="viewsub">HAT internals and residual behaviour per symbol.</p>
+      <div id="model"></div>
+    </section>
+
+    <section class="view" id="view-agents">
+      <h1 class="viewtitle">Multi-agent analysis</h1>
+      <p class="viewsub">Five specialists run in parallel; the leader synthesises and renders a PDF.</p>
+      <div id="agents"></div>
+    </section>
+
+    <section class="view" id="view-system">
+      <h1 class="viewtitle">System</h1>
+      <p class="viewsub">Active adapters, pipeline counters and raw health.</p>
+      <div id="system"></div>
+    </section>
+  </div>
+</div>
+
+<script>
+const API = window.location.origin.replace(/:\d+$/, ":8000");
+const S = {
+  health:null, board:[], alerts:[], residuals:[], basis:"trend",
+  selected:null, view:"board", lastBoardAt:0, prev:{}, analysis:null, busy:false,
+  runs:[], runError:null, runningSymbol:null
+};
+const $ = s => document.querySelector(s);
+const fmt = (v,d=2) => (v===null||v===undefined||Number.isNaN(v)) ? "—" : Number(v).toFixed(d);
+const fmtInt = v => (v===null||v===undefined) ? "—" : Number(v).toLocaleString();
+const esc = s => String(s??"").replace(/[&<>"']/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+
+async function get(path){
+  const r = await fetch(API+path);
+  if(!r.ok) throw new Error(path+" → "+r.status);
+  return r.json();
+}
+
+/* ---------------- status bar ---------------- */
+function renderStatus(){
+  const h = S.health;
+  const dot = $("#livedot");
+  if(!h){ dot.className="down"; $("#mode").textContent="API UNREACHABLE"; return; }
+  const p = h.pipeline||{}, a = h.adapters||{};
+  dot.className = h.status==="ok" ? "" : "stale";
+  $("#mode").textContent = (a.profile||"local").toUpperCase()+" · "+(a.event_bus||"?").toUpperCase()+" BUS";
+
+  const pills = [
+    ["ingest", p.ingest_rate!=null ? fmt(p.ingest_rate,1)+"/s" : "—", p.ingest_rate>0?"":"warn"],
+    ["events", fmtInt(p.events_processed), ""],
+    ["late", fmtInt(p.late_events_total), ""],
+    ["dropped", fmtInt(p.dropped_events_total), (p.dropped_events_total>0)?"crit":""],
+    ["residuals", fmtInt(p.residuals_emitted), ""],
+    ["drift", fmtInt(p.alerts_raised), (p.alerts_raised>0)?"warn":""],
+    ["queue", fmtInt(h.alerts?.queue_depth), (h.alerts?.dropped_total>0)?"crit":""],
+    ["stage lag", p.stage_latency_ms!=null ? fmt(p.stage_latency_ms,1)+"ms" : "—", ""],
+    ["symbols", fmtInt(p.symbols_tracked), ""],
+    ["llm", (h.llm?.active_provider||h.llm?.provider||"—"), h.llm?.is_mock?"warn":""]
+  ];
+  $("#pills").innerHTML = pills.map(([k,v,cls]) =>
+    `<div class="pill ${cls}"><span class="k">${k}</span><span class="v">${esc(v)}</span></div>`).join("");
+
+  const msgs=[];
+  if(h.llm?.is_mock) msgs.push("LLM in <strong>offline mock mode</strong> — narrative text is extractive, no model is called. All numbers, charts and drift statistics are real pipeline output. For real generation set <code>GROQ_API_KEY</code> (free) and <code>LLM_PROVIDER=groq</code>.");
+  if(h.llm?.fallbacks_total>0) msgs.push(`LLM <strong>failed over</strong> to ${esc(h.llm.active_provider)} (${h.llm.fallbacks_total}×). Reason: ${esc(h.llm.last_fallback_reason||"unknown")}`);
+  if(h.alerts?.dropped_total>0) msgs.push(`<strong>${h.alerts.dropped_total} alert(s) were dropped</strong> — the queue saturated. Alerts have been lost.`);
+  if(p.dropped_events_total>0) msgs.push(`<strong>${p.dropped_events_total} event(s) dropped</strong> beyond the allowed-lateness budget — data loss.`);
+  const b=$("#banner");
+  b.className = msgs.length ? "show" : "";
+  b.innerHTML = msgs.join(" &nbsp;·&nbsp; ");
+}
+
+/* ---------------- residual ribbon ---------------- */
+const cv = $("#ribbon"), cx = cv.getContext("2d");
+function drawRibbon(){
+  const w = cv.clientWidth, h = 64;
+  if(cv.width !== w*devicePixelRatio){ cv.width=w*devicePixelRatio; cv.height=h*devicePixelRatio;
+    cx.setTransform(devicePixelRatio,0,0,devicePixelRatio,0,0); }
+  cx.clearRect(0,0,w,h);
+  const mid = h/2;
+  cx.strokeStyle="#294249"; cx.lineWidth=1;
+  cx.beginPath(); cx.moveTo(0,mid); cx.lineTo(w,mid); cx.stroke();
+
+  const data = S.residuals;
+  $("#ribboncount").textContent = data.length ? data.length+" residuals" : "—";
+  if(data.length < 2){
+    cx.fillStyle="#4A5F63"; cx.font='11px "IBM Plex Mono",monospace';
+    cx.fillText("waiting for residuals…", 12, mid+4);
+    return;
+  }
+  const vals = data.map(d=>d.residual);
+  const peak = Math.max(...vals.map(Math.abs)) || 1e-9;
+  const n = Math.min(vals.length, Math.floor(w));
+  const slice = vals.slice(-n);
+  const step = w / Math.max(n-1,1);
+
+  // envelope
+  cx.beginPath();
+  slice.forEach((v,i)=>{ const x=i*step, y=mid-(v/peak)*(mid-6);
+    i? cx.lineTo(x,y) : cx.moveTo(x,y); });
+  cx.strokeStyle="#5BC8C0"; cx.lineWidth=1.1; cx.stroke();
+
+  // alert scars
+  const alerts = S.alerts.slice(0,40);
+  if(alerts.length && data.length){
+    const t0 = new Date(data[0].ts).getTime(), t1 = new Date(data[data.length-1].ts).getTime();
+    const span = Math.max(t1-t0, 1);
+    alerts.forEach(a=>{
+      const t = new Date(a.detected_at).getTime();
+      if(t<t0||t>t1) return;
+      const x = ((t-t0)/span)*w;
+      cx.strokeStyle="#E2603F"; cx.lineWidth=1.6;
+      cx.beginPath(); cx.moveTo(x,4); cx.lineTo(x,h-4); cx.stroke();
+    });
+  }
+}
+
+/* ---------------- board ---------------- */
+const COLS = [
+  ["symbol","sym",r=>r.symbol],
+  ["last",null,r=>fmt(r.last,2)],
+  ["Δ%",null,r=>{const v=r.change_pct; return v==null?"—":`<span class="${v>=0?'up':'down'}">${v>=0?'+':''}${fmt(v,2)}</span>`}],
+  ["composite",null,r=>fmt(r.composite_score,2)],
+  ["trend",null,r=>fmt(r.trend_score,4)],
+  ["momentum",null,r=>fmt(r.momentum_score,4)],
+  ["rsi",null,r=>fmt(r.rsi,1)],
+  ["macd h",null,r=>fmt(r.macd_hist,4)],
+  ["bb %",null,r=>fmt(r.bb_pct,3)],
+  ["vol",null,r=>fmt(r.realised_vol,5)],
+  ["residual",null,r=>fmt(r.residual,5)],
+  ["drift",null,r=>`<span class="badge ${r.drift_state}">${r.drift_state}</span>`],
+  ["ticks",null,r=>fmtInt(r.ticks)]
+];
+function renderBoard(){
+  const el = $("#board");
+  if(!S.board.length){
+    el.innerHTML = `<div class="empty"><strong>No symbols yet.</strong><br>
+      The pipeline has not received any ticks. Start a replay:<br>
+      <code>python -m services.ingest.replay --symbols AAPL,MSFT --speed 60</code></div>`;
+    return;
+  }
+  const head = COLS.map(c=>`<th>${c[0]}</th>`).join("");
+  const rows = S.board.map(r=>{
+    const cells = COLS.map(c=>{
+      const key=c[0], val=c[2](r);
+      const prev = S.prev[r.symbol]?.[key];
+      const changed = prev!==undefined && prev!==val;
+      S.prev[r.symbol]=S.prev[r.symbol]||{}; S.prev[r.symbol][key]=val;
+      return `<td class="${c[1]||""} ${changed?"flash":""}">${val}</td>`;
+    }).join("");
+    return `<tr class="${r.drift_state==='alert'?'alert':''}" data-sym="${esc(r.symbol)}">${cells}</tr>`;
+  }).join("");
+  el.innerHTML = `<div class="tablewrap"><table><thead><tr>${head}</tr></thead><tbody>${rows}</tbody></table></div>
+    <p class="viewsub" style="margin-top:10px">Ranked by ${S.basis==='trend'?'long-term trend (selector)':'short-term momentum (streaming)'} — membership unchanged.</p>`;
+  el.querySelectorAll("tr[data-sym]").forEach(tr=>tr.onclick=()=>{ S.selected=tr.dataset.sym; show("detail"); renderDetail(); });
+}
+
+/* ---------------- detail ---------------- */
+async function renderDetail(){
+  const el=$("#detail");
+  if(!S.selected){ el.innerHTML=`<div class="empty">Select a row on the Live Board.</div>`; return; }
+  $("#detailsym").textContent = S.selected;
+  const row = S.board.find(r=>r.symbol===S.selected)||{};
+  let feats=[], res=[];
+  try{ feats = await get(`/symbols/${S.selected}/features?limit=200`); }catch{}
+  try{ res = await get(`/symbols/${S.selected}/residuals?limit=300`); }catch{}
+  const f = feats.length ? feats[feats.length-1].features : {};
+
+  const kv = (k,v)=>`<div class="kv"><span class="k">${k}</span><span class="v">${v}</span></div>`;
+  el.innerHTML = `
+    <div class="grid">
+      <div class="card"><h3>Technical</h3>
+        ${kv("RSI (14)",fmt(f.rsi,2))}${kv("MACD",fmt(f.macd,4))}${kv("MACD signal",fmt(f.macd_signal,4))}
+        ${kv("MACD hist",fmt(f.macd_hist,4))}${kv("BB upper",fmt(f.bb_upper,2))}${kv("BB lower",fmt(f.bb_lower,2))}
+        ${kv("BB %",fmt(f.bb_pct,3))}</div>
+      <div class="card"><h3>Heikin Ashi</h3>
+        ${kv("HA open",fmt(f.ha_open,2))}${kv("HA high",fmt(f.ha_high,2))}
+        ${kv("HA low",fmt(f.ha_low,2))}${kv("HA close",fmt(f.ha_close,2))}</div>
+      <div class="card"><h3>Volatility</h3>
+        ${kv("realised",fmt(f.realised_vol,6))}${kv("EWMA",fmt(f.ewma_vol,6))}${kv("ATR",fmt(f.atr,4))}</div>
+      <div class="card"><h3>Model</h3>
+        ${kv("ticks",fmtInt(row.ticks))}${kv("residuals",fmtInt(row.residuals))}
+        ${kv("model warm",row.model_warm?"yes":"no")}${kv("detector ready",row.detector_ready?"yes":"no")}
+        <div class="meta" style="margin-top:8px">${esc(row.detector_progress||"")}</div></div>
+    </div>
+    <div class="card" style="margin-top:12px"><h3>Price &amp; residuals</h3>
+      <canvas id="dchart" style="width:100%;height:230px"></canvas>
+      <div class="meta">${feats.length} feature points · ${res.length} residuals · aligned on one x-axis</div></div>
+    <div style="margin-top:12px">
+      <button class="act" id="explainbtn">Explain recent drift for ${esc(S.selected)}</button>
+      <button class="act" id="analyzebtn">Run multi-agent analysis</button>
+    </div>
+    <div id="detailout" style="margin-top:12px"></div>`;
+
+  drawDetailChart(feats,res);
+  $("#analyzebtn").onclick = ()=>{ show("agents"); runAnalysis(S.selected); };
+  $("#explainbtn").onclick = async (e)=>{
+    const a = S.alerts.find(x=>x.symbol===S.selected);
+    const out=$("#detailout");
+    if(!a){ out.innerHTML=`<div class="empty">No drift alert for ${esc(S.selected)} to explain yet.</div>`; return; }
+    e.target.disabled=true; out.innerHTML=`<div class="card"><span class="spinner"></span> retrieving documents…</div>`;
+    try{
+      const r = await fetch(`${API}/alerts/${a.alert_id}/explain`,{method:"POST"});
+      const j = await r.json();
+      out.innerHTML = renderAlertCard(j);
+    }catch(err){ out.innerHTML=`<div class="empty">Explain failed: ${esc(err.message)}</div>`; }
+    e.target.disabled=false;
+  };
+}
+function drawDetailChart(feats,res){
+  const c=$("#dchart"); if(!c) return;
+  const ctx2=c.getContext("2d"), w=c.clientWidth, h=230;
+  c.width=w*devicePixelRatio; c.height=h*devicePixelRatio;
+  ctx2.setTransform(devicePixelRatio,0,0,devicePixelRatio,0,0);
+  ctx2.clearRect(0,0,w,h);
+  if(feats.length<2){ ctx2.fillStyle="#4A5F63"; ctx2.font='12px "IBM Plex Mono",monospace';
+    ctx2.fillText("not enough data yet",12,h/2); return; }
+  const pTop=8,pH=140,rTop=160,rH=60;
+  const px=feats.map(f=>f.price), lo=Math.min(...px), hi=Math.max(...px), span=(hi-lo)||1;
+  const sx=w/Math.max(px.length-1,1);
+  ctx2.beginPath(); px.forEach((p,i)=>{const x=i*sx,y=pTop+pH-((p-lo)/span)*pH; i?ctx2.lineTo(x,y):ctx2.moveTo(x,y)});
+  ctx2.strokeStyle="#5BC8C0"; ctx2.lineWidth=1.3; ctx2.stroke();
+  [["bb_upper","#9CB8B4"],["bb_lower","#9CB8B4"]].forEach(([k,col])=>{
+    const pts=feats.map((f,i)=>[i,f.features[k]]).filter(p=>p[1]!=null);
+    if(pts.length<2) return;
+    ctx2.beginPath(); pts.forEach(([i,v],j)=>{const x=i*sx,y=pTop+pH-((v-lo)/span)*pH; j?ctx2.lineTo(x,y):ctx2.moveTo(x,y)});
+    ctx2.strokeStyle=col; ctx2.lineWidth=.7; ctx2.setLineDash([3,3]); ctx2.stroke(); ctx2.setLineDash([]);
+  });
+  if(res.length>1){
+    const rv=res.map(r=>r.residual), peak=Math.max(...rv.map(Math.abs))||1e-9, rmid=rTop+rH/2, rsx=w/Math.max(rv.length-1,1);
+    ctx2.strokeStyle="#294249"; ctx2.beginPath(); ctx2.moveTo(0,rmid); ctx2.lineTo(w,rmid); ctx2.stroke();
+    ctx2.beginPath(); rv.forEach((v,i)=>{const x=i*rsx,y=rmid-(v/peak)*(rH/2-4); i?ctx2.lineTo(x,y):ctx2.moveTo(x,y)});
+    ctx2.strokeStyle="#E8A33D"; ctx2.lineWidth=1; ctx2.stroke();
+    ctx2.fillStyle="#7C9498"; ctx2.font='10px "IBM Plex Mono",monospace';
+    ctx2.fillText("residual",4,rTop-4);
+  }
+}
+
+/* ---------------- alerts ---------------- */
+function renderAlertCard(a){
+  const j=a.justification;
+  return `<div class="card" style="margin-bottom:10px">
+    <div style="display:flex;justify-content:space-between;align-items:baseline;gap:10px;flex-wrap:wrap">
+      <h3 style="margin:0">${esc(a.symbol)} <span class="badge ${a.severity}">${a.severity}</span>
+        <span class="badge ${a.status}">${a.status}</span></h3>
+      <span class="meta">${esc(a.detected_at.slice(0,19).replace("T"," "))}</span></div>
+    <div style="display:flex;gap:18px;flex-wrap:wrap;margin:8px 0">
+      <span class="kv"><span class="k">KL&nbsp;</span><span class="v">${fmt(a.kl,4)}</span></span>
+      <span class="kv"><span class="k">KS&nbsp;</span><span class="v">${fmt(a.ks_stat,3)}</span></span>
+      <span class="kv"><span class="k">p&nbsp;</span><span class="v">${a.p_value.toExponential(2)}</span></span>
+      <span class="kv"><span class="k">window&nbsp;</span><span class="v">${a.window.size}</span></span></div>
+    <div class="meta">${esc(a.window.start.slice(0,16).replace("T"," "))} → ${esc(a.window.end.slice(0,16).replace("T"," "))}</div>
+    ${j ? `<p class="serif" style="margin:10px 0 6px">${esc(j.text)}</p>
+       <div>${j.sources.map(s=>`<span class="srcchip">${esc(s.doc_id)}</span>`).join("")}</div>`
+      : a.status==="unexplained"
+        ? `<p class="meta" style="margin-top:10px;color:var(--critical)">Unexplained — the interpretability layer could not ground an explanation in retrieved documents. No ungrounded narrative is shown.</p>`
+        : `<p class="meta" style="margin-top:10px">Not yet explained. Open the instrument view and press “Explain”.</p>`}
+  </div>`;
+}
+function renderAlerts(){
+  const el=$("#alerts");
+  if(!S.alerts.length){
+    const need = S.board.find(r=>!r.detector_ready);
+    el.innerHTML=`<div class="empty"><strong>No drift events yet.</strong><br>
+      ${need ? esc(need.detector_progress) : "The detector needs two full residual windows per symbol."}<br>
+      Inject one with <code>--inject-drift AAPL:0.55</code> on the replay.</div>`;
+    return;
+  }
+  el.innerHTML = S.alerts.map(renderAlertCard).join("");
+}
+
+/* ---------------- model ---------------- */
+function renderModel(){
+  const el=$("#model");
+  if(!S.board.length){ el.innerHTML=`<div class="empty">No symbols tracked yet.</div>`; return; }
+  el.innerHTML = `<div class="grid">` + S.board.map(r=>`
+    <div class="card"><h3>${esc(r.symbol)}</h3>
+      <div class="kv"><span class="k">ticks seen</span><span class="v">${fmtInt(r.ticks)}</span></div>
+      <div class="kv"><span class="k">residuals</span><span class="v">${fmtInt(r.residuals)}</span></div>
+      <div class="kv"><span class="k">model warm</span><span class="v">${r.model_warm?"yes":"no"}</span></div>
+      <div class="kv"><span class="k">detector ready</span><span class="v">${r.detector_ready?"yes":"no"}</span></div>
+      <div class="kv"><span class="k">last residual</span><span class="v">${fmt(r.residual,6)}</span></div>
+      <div class="meta" style="margin-top:8px">${esc(r.detector_progress||"")}</div></div>`).join("") + `</div>`;
+}
+
+/* ---------------- agents ---------------- */
+async function runAnalysis(sym){
+  // Guard against double-submits only. Previously a completed run left the
+  // view with no controls at all, so a second symbol could not be analysed
+  // without going back to the board — the picker below is now always shown.
+  if(S.busy) return;
+  S.busy = true;
+  S.runError = null;
+  S.runningSymbol = sym;
+  renderAgents();
+
+  try{
+    const r = await fetch(`${API}/analysis/run?symbol=${encodeURIComponent(sym)}`,{method:"POST"});
+    if(!r.ok){
+      let detail = "HTTP " + r.status;
+      try{ const j = await r.json(); if(j.detail) detail = j.detail; }catch{}
+      throw new Error(detail);
+    }
+    const run = await r.json();
+    S.analysis = run;
+    // Keep completed runs so several symbols can be compared without
+    // re-running each one.
+    S.runs = [run, ...S.runs.filter(x => x.run_id !== run.run_id)].slice(0, 12);
+  }catch(err){
+    S.runError = { symbol: sym, message: err.message };
+  }finally{
+    // finally, not the happy path: an exception used to leave S.busy true,
+    // wedging every later run.
+    S.busy = false;
+    S.runningSymbol = null;
+    renderAgents();
+  }
+}
+
+function showRun(runId){
+  const run = S.runs.find(r => r.run_id === runId);
+  if(run){ S.analysis = run; renderAgents(); }
+}
+
+/* The picker is rendered on every state — idle, running, and after a report —
+   so the Agents view is never a dead end. */
+function analysisControls(){
+  const syms = S.board.map(r => r.symbol);
+  const buttons = syms.slice(0, 12).map(s => {
+    const active = S.analysis && S.analysis.symbol === s && !S.busy;
+    return `<button class="act" style="margin:4px 4px 0 0;${active?'border-color:var(--signal);color:var(--signal)':''}"
+      ${S.busy?'disabled':''} onclick="runAnalysis('${esc(s)}')">${esc(s)}</button>`;
+  }).join("");
+
+  const history = S.runs.length > 1
+    ? `<div style="margin-top:10px">
+         <div class="eyebrow" style="margin-bottom:4px">Previous runs</div>
+         ${S.runs.map(r => `<button class="act"
+             style="margin:3px 4px 0 0;padding:4px 9px;font-size:11px;${
+               S.analysis && S.analysis.run_id===r.run_id
+                 ? 'border-color:var(--signal);color:var(--signal)' : ''}"
+             onclick="showRun('${esc(r.run_id)}')">${esc(r.symbol)}
+             <span style="opacity:.6">${(r.duration_ms/1000).toFixed(1)}s</span></button>`).join("")}
+       </div>`
+    : "";
+
+  return `<div class="card" style="margin-bottom:12px">
+    <div class="eyebrow" style="margin-bottom:6px">Run analysis${
+      S.busy ? ` — <span style="color:var(--signal)"><span class="spinner"></span> ${esc(S.runningSymbol||"")}</span>` : ""}</div>
+    ${buttons || '<span class="meta">No symbols tracked yet — start a replay or a live feed.</span>'}
+    ${history}
+  </div>`;
+}
+function renderAgents(){
+  const el=$("#agents");
+  const a=S.analysis;
+  const controls = analysisControls();
+
+  const error = S.runError
+    ? `<div class="card" style="border-color:var(--critical);margin-bottom:12px">
+         <h3 style="color:var(--critical)">Analysis failed — ${esc(S.runError.symbol)}</h3>
+         <p class="meta">${esc(S.runError.message)}</p>
+         <p class="meta">Pick a symbol above to try again.</p></div>`
+    : "";
+
+  if(S.busy){
+    el.innerHTML = controls + error +
+      `<div class="card"><span class="spinner"></span> running five specialists for
+       ${esc(S.runningSymbol||"")}…</div>`;
+    return;
+  }
+
+  if(!a){
+    el.innerHTML = controls + error + `<div class="empty">
+      <strong>No analysis run yet.</strong><br>
+      Pick a symbol above, or click a row on the Live Board and press
+      “Run multi-agent analysis”.</div>`;
+    return;
+  }
+
+  const rep=a.report;
+  const maxSpan=Math.max(...a.spans.map(s=>s.duration_ms),1);
+  el.innerHTML = controls + error + `
+    <div class="card"><h3>Run ${esc(a.run_id)} — ${esc(a.symbol)} ${a.degraded?'<span class="badge critical">degraded</span>':''}</h3>
+      <div class="meta">total ${fmt(a.duration_ms,0)} ms · five specialists in parallel</div>
+      <div style="margin-top:10px">${a.spans.map(s=>`
+        <div style="display:flex;align-items:center;gap:8px;margin:3px 0">
+          <span style="width:96px;font-size:11.5px;color:var(--ink-muted)">${esc(s.agent)}</span>
+          <span style="height:9px;border-radius:3px;background:${s.status==='ok'?'var(--signal)':'var(--critical)'};
+            width:${Math.max((s.duration_ms/maxSpan)*100,2)}%"></span>
+          <span class="num" style="font-size:11px;color:var(--ink-muted)">${fmt(s.duration_ms,0)}ms</span>
+        </div>`).join("")}</div></div>
+
+    <div class="card" style="margin-top:12px"><h3>Executive summary</h3>
+      <p class="serif">${esc(rep.executive_summary)}</p></div>
+
+    ${rep.sections.map(s=>`<div class="card" style="margin-top:12px">
+      <h3>${esc(s.title)} ${s.status!=='ok'?'<span class="badge critical">unavailable</span>':''}</h3>
+      ${s.status==='ok'
+        ? `<p class="serif">${esc(s.narrative)}</p>` +
+          Object.entries(s.metrics||{}).filter(([,v])=>v!=null)
+            .map(([k,v])=>`<div class="kv"><span class="k">${esc(k)}</span><span class="v">${fmt(v,6)}</span></div>`).join("")
+        : `<p class="meta" style="color:var(--critical)">${esc(s.reason)}</p>`}
+    </div>`).join("")}
+
+    <div class="card" style="margin-top:12px"><h3>Recommended allocation</h3>
+      ${rep.allocations.length ? `<div class="tablewrap" style="border:none"><table style="min-width:0">
+        <thead><tr><th>symbol</th><th>weight</th><th style="text-align:left">rationale</th></tr></thead>
+        <tbody>${rep.allocations.slice(0,12).map(h=>`<tr><td class="sym">${esc(h.symbol)}</td>
+          <td>${(h.weight*100).toFixed(2)}%</td><td style="text-align:left">${esc(h.rationale)}</td></tr>`).join("")}
+        <tr><td class="sym">TOTAL</td><td>${(rep.allocations.reduce((s,h)=>s+h.weight,0)*100).toFixed(2)}%</td><td></td></tr>
+        </tbody></table></div>` : `<p class="meta">No allocation — no symbol had a warm volatility estimate.</p>`}</div>
+
+    <div class="card" style="margin-top:12px"><h3>Sources</h3>
+      ${rep.sources.length ? rep.sources.map(s=>`<span class="srcchip">${esc(s)}</span>`).join("")
+        : `<p class="meta">No documents cited. Agents needing retrieved context reported unavailable rather than inventing claims.</p>`}</div>
+
+    <div style="margin-top:12px"><a class="act" style="text-decoration:none;display:inline-block"
+      href="${API}${esc(a.pdf_url)}" target="_blank" rel="noopener">Download PDF report ↓</a>
+      <span class="meta" style="margin-left:10px">${esc(a.pdf)}</span></div>`;
+}
+
+/* ---------------- system ---------------- */
+function renderSystem(){
+  const h=S.health, el=$("#system");
+  if(!h){ el.innerHTML=`<div class="empty">API unreachable at <code>${esc(API)}</code></div>`; return; }
+  const kv=(k,v)=>`<div class="kv"><span class="k">${esc(k)}</span><span class="v">${esc(v)}</span></div>`;
+  el.innerHTML=`<div class="grid">
+    <div class="card"><h3>Active adapters</h3>${Object.entries(h.adapters).map(([k,v])=>kv(k,v)).join("")}</div>
+    <div class="card"><h3>Event bus</h3>${kv("adapter",h.bus.adapter)}${kv("connected",h.bus.connected)}
+      ${Object.entries(h.bus.topics||{}).map(([t,p])=>kv(t,p+" partitions")).join("")}
+      <div class="meta" style="margin-top:6px">${esc(h.bus.detail)}</div></div>
+    <div class="card"><h3>Document store</h3>${kv("engine",h.store.engine)}
+      ${Object.entries(h.store.collections||{}).map(([c,n])=>kv(c,fmtInt(n))).join("")}</div>
+    <div class="card"><h3>Pipeline</h3>${Object.entries(h.pipeline).map(([k,v])=>
+      kv(k, typeof v==="number" ? (Number.isInteger(v)?fmtInt(v):fmt(v,3)) : (v===null?"—":v))).join("")}</div>
+    <div class="card"><h3>LLM</h3>${Object.entries(h.llm).map(([k,v])=>kv(k,v===null?"—":v)).join("")}</div>
+    <div class="card"><h3>Endpoints</h3>
+      <div class="meta" style="line-height:1.9">
+        <a href="${API}/health" target="_blank" style="color:var(--signal)">/health</a><br>
+        <a href="${API}/metrics" target="_blank" style="color:var(--signal)">/metrics</a><br>
+        <a href="${API}/universe" target="_blank" style="color:var(--signal)">/universe</a><br>
+        <a href="${API}/docs" target="_blank" style="color:var(--signal)">/docs</a></div></div>
+  </div>`;
+}
+
+/* ---------------- nav + polling ---------------- */
+function show(v){
+  S.view=v;
+  document.querySelectorAll(".navbtn").forEach(b=>b.classList.toggle("active",b.dataset.view===v));
+  document.querySelectorAll(".view").forEach(s=>s.classList.toggle("active",s.id==="view-"+v));
+  if(v==="alerts")renderAlerts(); if(v==="model")renderModel();
+  if(v==="system")renderSystem(); if(v==="agents")renderAgents(); if(v==="detail")renderDetail();
+}
+document.querySelectorAll(".navbtn").forEach(b=>b.onclick=()=>show(b.dataset.view));
+$("#basis-trend").onclick=()=>{S.basis="trend";poll()};
+$("#basis-short").onclick=()=>{S.basis="short";poll()};
+
+async function poll(){
+  try{
+    const [h,b,al,rs] = await Promise.all([
+      get("/health"), get("/leaderboard?basis="+S.basis),
+      get("/alerts?limit=50").catch(()=>[]), get("/stream/residuals?limit=400").catch(()=>[])
+    ]);
+    S.health=h; S.board=b; S.alerts=al; S.residuals=rs; S.lastBoardAt=Date.now();
+  }catch(err){ S.health=null; }
+  renderStatus(); drawRibbon();
+  if(S.view==="board")renderBoard();
+  if(S.view==="alerts")renderAlerts();
+  if(S.view==="model")renderModel();
+  if(S.view==="system")renderSystem();
+}
+
+// SSE for alerts, so a drift event reaches the screen without waiting for the poll.
+try{
+  const es = new EventSource(API+"/alerts/stream");
+  es.addEventListener("drift", e=>{
+    const a=JSON.parse(e.data);
+    if(!S.alerts.find(x=>x.alert_id===a.alert_id)) S.alerts.unshift(a);
+    drawRibbon(); if(S.view==="alerts") renderAlerts();
+  });
+}catch{}
+
+window.addEventListener("resize",()=>{drawRibbon(); if(S.view==="detail")renderDetail();});
+poll(); setInterval(poll, 1500);
+</script>
+</body>
+</html>

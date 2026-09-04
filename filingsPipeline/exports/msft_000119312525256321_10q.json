@@ -1,0 +1,26 @@
+{
+  "filingId": "69123fe04fb719503a1f8365",
+  "metadata": {
+    "cik": "0000789019",
+    "ticker": "MSFT",
+    "accessionNumber": "0001193125-25-256321",
+    "formType": "10-Q",
+    "filingDate": "2025-10-29",
+    "primaryDocument": "msft-20250930.htm",
+    "documentUrl": "https://www.sec.gov/Archives/edgar/data/0000789019/000119312525256321/msft-20250930.htm",
+    "baseUrl": "https://www.sec.gov/Archives/edgar/data/0000789019/000119312525256321"
+  },
+  "facts": [
+    {
+      "concept": {
+        "name": "dei:EntityCentralIndexKey",
+        "label": "Entity Central Index Key",
+        "namespace": "http://xbrl.sec.gov/dei/2023"
+      },
+      "value": 789019.0,
+      "unitRef": null,
+      "decimals": null,
+      "contextRef": "C_77513f4d-d996-497e-8795-6472b2325bfb",
+      "isNil": false,
+      "footnotes": [],
+      "filingId": 

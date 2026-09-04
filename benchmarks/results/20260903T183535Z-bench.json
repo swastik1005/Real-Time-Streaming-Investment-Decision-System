@@ -1,0 +1,243 @@
+{
+  "mode": "full",
+  "repeats": 5,
+  "environment": {
+    "git_sha": "baf4d22-dirty",
+    "timestamp_utc": "2026-09-03T18:32:03.121322+00:00",
+    "platform": "Windows 11 (AMD64)",
+    "processor": "AMD64 Family 25 Model 80 Stepping 0, AuthenticAMD",
+    "python": "3.12.2",
+    "numpy": "2.5.2",
+    "scipy": "1.18.1",
+    "river": "0.26.1",
+    "cpu_count": 12
+  },
+  "dataset": {
+    "source": "data\\replay",
+    "provenance": "Yahoo Finance 5-minute OHLCV, committed to the repo",
+    "symbols": 60,
+    "total_bars": 22560,
+    "bars_per_symbol": 376,
+    "span_utc": "2026-08-24T13:30:00+00:00 .. 2026-08-28T18:45:00+00:00",
+    "split": "temporal (chronological), per symbol",
+    "train_frac": 0.7,
+    "train_bars": 15780,
+    "test_bars": 6780,
+    "rejected_rows": 0,
+    "warnings": []
+  },
+  "results": {
+    "indicators": {
+      "depths": [
+        1000,
+        10000,
+        50000,
+        100000
+      ],
+      "per_tick_us_by_depth": {
+        "1000": {
+          "n": 5,
+          "min": 15.59645001543686,
+          "median": 15.86554996902123,
+          "max": 18.687649979256094,
+          "p95": 18.12862998340279,
+          "p99": 18.575845980085433
+        },
+        "10000": {
+          "n": 5,
+          "min": 16.774750023614615,
+          "median": 16.839399992022663,
+          "max": 17.250650038477033,
+          "p95": 17.24443002603948,
+          "p99": 17.249406035989523
+        },
+        "50000": {
+          "n": 5,
+          "min": 16.487149987369776,
+          "median": 16.609899990726262,
+          "max": 20.63215000089258,
+          "p95": 19.929550006054342,
+          "p99": 20.491630001924932
+        },
+        "100000": {
+          "n": 5,
+          "min": 16.146750014740974,
+          "median": 17.020749975927174,
+          "max": 19.308599992655218,
+          "p95": 19.21767999883741,
+          "p99": 19.290415993891656
+        }
+      },
+      "growth_factor_1k_to_max": 1.0728118476297113,
+      "is_constant_time": true,
+      "indicators_per_bundle": 5,
+      "bundle_throughput_ticks_per_s": 58751.81771745207,
+      "note": "growth_factor is median per-tick cost at the deepest history divided by that at 1k. Below 2.0 is treated as flat; a genuine O(n) implementation would grow ~50-100x across this range."
+    },
+    "model": {
+      "task": "next-bar direction (sign of 1-step-ahead log return)",
+      "model": "river HoeffdingAdaptiveTreeRegressor, one instance per symbol",
+      "features": "RSI, MACD, MACD histogram, Bollinger %B, Heikin-Ashi close, realised vol, ATR",
+      "discipline": "learn-after-predict; a label is only learned once its bar has passed",
+      "modes": {
+        "holdout": {
+          "symbols_scored": 60,
+          "predictions_scored": 6645,
+          "accuracy_pooled": 0.5039879608728367,
+          "accuracy_mean_per_symbol": 0.5040318491167329,
+          "accuracy_min": 0.4107142857142857,
+          "accuracy_max": 0.6396396396396397,
+          "majority_baseline": 0.5340857787810384,
+          "persistence_baseline": 0.4760765349521917,
+          "random_baseline": 0.5,
+          "lift_over_majority": -0.03009781790820165,
+          "lift_over_random": 0.003987960872836704
+        },
+        "prequential": {
+          "symbols_scored": 60,
+          "predictions_scored": 19854,
+          "accuracy_pooled": 0.4968772035861791,
+          "accuracy_mean_per_symbol": 0.4969547310571593,
+          "accuracy_min": 0.4294294294294294,
+          "accuracy_max": 0.5552238805970149,
+          "majority_baseline": 0.5181827339578926,
+          "persistence_baseline": 0.48258060554163773,
+          "random_baseline": 0.5,
+          "lift_over_majority": -0.02130553037171351,
+          "lift_over_random": -0.0031227964138209052
+        }
+      },
+      "note": "Directional accuracy on 5-minute equity returns is near-random in the literature. The baselines are the point of this suite: a number near 0.50 with no lift is the expected, honest result."
+    },
+    "drift": {
+      "detector": "sliding-window KL divergence + two-sample KS test on HAT residuals",
+      "window_size": 150,
+      "kl_threshold": 0.33058589648599207,
+      "kl_threshold_source": "calibrated from window size and bin count for a 1% per-test FPR",
+      "ks_alpha": 0.0001,
+      "ks_min_effect_size": 0.15,
+      "trials_per_arm": 40,
+      "arms": [
+        {
+          "shift_kind": "mean",
+          "magnitude_sigma": 0.25,
+          "trials": 40,
+          "sensitivity": 0.15,
+          "median_delay_bars": 147.5,
+          "p90_delay_bars": 238.0
+        },
+        {
+          "shift_kind": "mean",
+          "magnitude_sigma": 0.5,
+          "trials": 40,
+          "sensitivity": 0.7,
+          "median_delay_bars": 120.0,
+          "p90_delay_bars": 156.1
+        },
+        {
+          "shift_kind": "mean",
+          "magnitude_sigma": 1.0,
+          "trials": 40,
+          "sensitivity": 1.0,
+          "median_delay_bars": 75.0,
+          "p90_delay_bars": 103.1
+        },
+        {
+          "shift_kind": "mean",
+          "magnitude_sigma": 2.0,
+          "trials": 40,
+          "sensitivity": 1.0,
+          "median_delay_bars": 47.0,
+          "p90_delay_bars": 56.2
+        },
+        {
+          "shift_kind": "variance",
+          "magnitude_sigma": 1.5,
+          "trials": 40,
+          "sensitivity": 0.4,
+          "median_delay_bars": 141.0,
+          "p90_delay_bars": 173.0
+        },
+        {
+          "shift_kind": "variance",
+          "magnitude_sigma": 2.0,
+          "trials": 40,
+          "sensitivity": 0.925,
+          "median_delay_bars": 118,
+          "p90_delay_bars": 143.8
+        },
+        {
+          "shift_kind": "variance",
+          "magnitude_sigma": 3.0,
+          "trials": 40,
+          "sensitivity": 1.0,
+          "median_delay_bars": 76.5,
+          "p90_delay_bars": 93.2
+        }
+      ],
+      "false_positive_rate": 0.05,
+      "false_positive_trials": 40,
+      "false_positive_detail": "2/40 stationary series raised any alert",
+      "note": "Sensitivity is the fraction of trials containing an injected shift where an alert fired within 400 bars of the shift point. FPR is per trial over fully stationary series."
+    },
+    "pipeline": {
+      "symbols": 30,
+      "bars_processed_per_run": 11280,
+      "repeats": 5,
+      "scope": "in-process: indicators -> HAT predict/learn -> drift detector. Excludes bus I/O.",
+      "stage_latency_us": {
+        "indicators": {
+          "n": 56400,
+          "min": 9.499955922365189,
+          "median": 21.600048057734966,
+          "max": 1213.7999292463064,
+          "p95": 37.20005042850971,
+          "p99": 48.900023102760315
+        },
+        "hat": {
+          "n": 56400,
+          "min": 1.7998972907662392,
+          "median": 55.30007183551788,
+          "max": 53847.60000742972,
+          "p95": 112.60004248470068,
+          "p99": 193.80107754841467
+        },
+        "drift": {
+          "n": 56400,
+          "min": 0.0,
+          "median": 2.100015990436077,
+          "max": 62198.20003025234,
+          "p95": 752.6050263550128,
+          "p99": 972.29995415546
+        }
+      },
+      "end_to_end_us": {
+        "n": 56400,
+        "min": 11.499971151351929,
+        "median": 78.70001718401909,
+        "max": 62293.80005970597,
+        "p95": 903.6000119522214,
+        "p99": 1224.7000122442842
+      },
+      "throughput_bars_per_s": {
+        "n": 5,
+        "min": 2205.852545295465,
+        "median": 2210.3559723223684,
+        "max": 2247.984138203998,
+        "p95": 2245.5614110762776,
+        "p99": 2247.499592778454
+      }
+    },
+    "tests": {
+      "passed": 335,
+      "failed": 0,
+      "skipped": 15,
+      "total_run": 335,
+      "pass_rate": 1.0,
+      "duration_s": 23.906847800011747,
+      "exit_code": 0,
+      "summary_line": "335 passed, 15 skipped, 1 warning in 22.66s",
+      "note": "skipped tests are the Kafka adapter contract, which needs a live broker"
+    }
+  }
+}

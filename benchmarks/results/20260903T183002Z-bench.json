@@ -1,0 +1,202 @@
+{
+  "mode": "quick",
+  "repeats": 3,
+  "environment": {
+    "git_sha": "baf4d22",
+    "timestamp_utc": "2026-09-03T18:29:02.394785+00:00",
+    "platform": "Windows 11 (AMD64)",
+    "processor": "AMD64 Family 25 Model 80 Stepping 0, AuthenticAMD",
+    "python": "3.12.2",
+    "numpy": "2.5.2",
+    "scipy": "1.18.1",
+    "river": "0.26.1",
+    "cpu_count": 12
+  },
+  "dataset": {
+    "source": "data\\replay",
+    "provenance": "Yahoo Finance 5-minute OHLCV, committed to the repo",
+    "symbols": 60,
+    "total_bars": 22560,
+    "bars_per_symbol": 376,
+    "span_utc": "2026-08-24T13:30:00+00:00 .. 2026-08-28T18:45:00+00:00",
+    "split": "temporal (chronological), per symbol",
+    "train_frac": 0.7,
+    "train_bars": 15780,
+    "test_bars": 6780,
+    "rejected_rows": 0,
+    "warnings": []
+  },
+  "results": {
+    "indicators": {
+      "depths": [
+        1000,
+        10000,
+        50000
+      ],
+      "per_tick_us_by_depth": {
+        "1000": {
+          "n": 3,
+          "min": 15.0568499811925,
+          "median": 15.153400017879903,
+          "max": 15.18554997164756,
+          "p95": 15.182334976270795,
+          "p99": 15.184906972572207
+        },
+        "10000": {
+          "n": 3,
+          "min": 16.09029999235645,
+          "median": 16.551150009036064,
+          "max": 16.555650043301284,
+          "p95": 16.555200039874762,
+          "p99": 16.55556004261598
+        },
+        "50000": {
+          "n": 3,
+          "min": 16.1367499968037,
+          "median": 16.210000030696392,
+          "max": 16.43560000229627,
+          "p95": 16.41304000513628,
+          "p99": 16.43108800286427
+        }
+      },
+      "growth_factor_1k_to_max": 1.0697269267339196,
+      "is_constant_time": true,
+      "indicators_per_bundle": 5,
+      "bundle_throughput_ticks_per_s": 61690.31450378346,
+      "note": "growth_factor is median per-tick cost at the deepest history divided by that at 1k. Below 2.0 is treated as flat; a genuine O(n) implementation would grow ~50-100x across this range."
+    },
+    "model": {
+      "task": "next-bar direction (sign of 1-step-ahead log return)",
+      "model": "river HoeffdingAdaptiveTreeRegressor, one instance per symbol",
+      "features": "RSI, MACD, MACD histogram, Bollinger %B, Heikin-Ashi close, realised vol, ATR",
+      "discipline": "learn-after-predict; a label is only learned once its bar has passed",
+      "modes": {
+        "holdout": {
+          "symbols_scored": 12,
+          "predictions_scored": 1325,
+          "accuracy_pooled": 0.4928301886792453,
+          "accuracy_mean_per_symbol": 0.4927830427830428,
+          "accuracy_min": 0.4107142857142857,
+          "accuracy_max": 0.5545454545454546,
+          "majority_baseline": 0.5366037735849056,
+          "persistence_baseline": 0.4860519413845102,
+          "random_baseline": 0.5,
+          "lift_over_majority": -0.04377358490566036,
+          "lift_over_random": -0.0071698113207547265
+        },
+        "prequential": {
+          "symbols_scored": 12,
+          "predictions_scored": 3977,
+          "accuracy_pooled": 0.49358813175760624,
+          "accuracy_mean_per_symbol": 0.49366981013278194,
+          "accuracy_min": 0.4294294294294294,
+          "accuracy_max": 0.5377643504531722,
+          "majority_baseline": 0.5157153633392004,
+          "persistence_baseline": 0.49146457750622946,
+          "random_baseline": 0.5,
+          "lift_over_majority": -0.022127231581594187,
+          "lift_over_random": -0.006411868242393759
+        }
+      },
+      "note": "Directional accuracy on 5-minute equity returns is near-random in the literature. The baselines are the point of this suite: a number near 0.50 with no lift is the expected, honest result."
+    },
+    "drift": {
+      "detector": "sliding-window KL divergence + two-sample KS test on HAT residuals",
+      "window_size": 150,
+      "kl_threshold": 0.33058589648599207,
+      "kl_threshold_source": "calibrated from window size and bin count for a 1% per-test FPR",
+      "ks_alpha": 0.0001,
+      "ks_min_effect_size": 0.15,
+      "trials_per_arm": 15,
+      "arms": [
+        {
+          "shift_kind": "mean",
+          "magnitude_sigma": 1.0,
+          "trials": 15,
+          "sensitivity": 1.0,
+          "median_delay_bars": 73,
+          "p90_delay_bars": 99.0
+        },
+        {
+          "shift_kind": "mean",
+          "magnitude_sigma": 2.0,
+          "trials": 15,
+          "sensitivity": 1.0,
+          "median_delay_bars": 46,
+          "p90_delay_bars": 52.0
+        },
+        {
+          "shift_kind": "variance",
+          "magnitude_sigma": 2.0,
+          "trials": 15,
+          "sensitivity": 0.8666666666666667,
+          "median_delay_bars": 105,
+          "p90_delay_bars": 121.80000000000001
+        }
+      ],
+      "false_positive_rate": 0.13333333333333333,
+      "false_positive_trials": 15,
+      "false_positive_detail": "2/15 stationary series raised any alert",
+      "note": "Sensitivity is the fraction of trials containing an injected shift where an alert fired within 400 bars of the shift point. FPR is per trial over fully stationary series."
+    },
+    "pipeline": {
+      "symbols": 10,
+      "bars_processed_per_run": 3760,
+      "repeats": 3,
+      "scope": "in-process: indicators -> HAT predict/learn -> drift detector. Excludes bus I/O.",
+      "stage_latency_us": {
+        "indicators": {
+          "n": 11280,
+          "min": 9.899958968162537,
+          "median": 27.1000899374485,
+          "max": 357.1000415831804,
+          "p95": 37.79994440265,
+          "p99": 52.421049913391386
+        },
+        "hat": {
+          "n": 11280,
+          "min": 1.800013706088066,
+          "median": 58.79998207092285,
+          "max": 9983.09999704361,
+          "p95": 106.89999908208847,
+          "p99": 198.8210005220025
+        },
+        "drift": {
+          "n": 11280,
+          "min": 0.0,
+          "median": 2.700020559132099,
+          "max": 2940.300037153065,
+          "p95": 782.3050138540565,
+          "p99": 1026.030988432466
+        }
+      },
+      "end_to_end_us": {
+        "n": 11280,
+        "min": 11.899974197149277,
+        "median": 95.35002755001187,
+        "max": 10260.800016112626,
+        "p95": 924.2100466508417,
+        "p99": 1285.4249845258869
+      },
+      "throughput_bars_per_s": {
+        "n": 3,
+        "min": 2165.040333621163,
+        "median": 2268.263137834146,
+        "max": 2315.209491767015,
+        "p95": 2310.5148563737284,
+        "p99": 2314.270564688358
+      }
+    },
+    "tests": {
+      "passed": 335,
+      "failed": 0,
+      "skipped": 15,
+      "total_run": 335,
+      "pass_rate": 1.0,
+      "duration_s": 23.644587800023146,
+      "exit_code": 0,
+      "summary_line": "335 passed, 15 skipped, 1 warning in 22.23s",
+      "note": "skipped tests are the Kafka adapter contract, which needs a live broker"
+    }
+  }
+}
